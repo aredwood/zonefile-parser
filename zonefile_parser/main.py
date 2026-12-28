@@ -117,8 +117,8 @@ def parse(text:str):
 
     raw_lines = text.splitlines()
 
-    # function to collapse records that are spread with brackets
-    lines = collapse_lines(raw_lines)
+    # Line breaks separate fields even when continuation lines are not indented.
+    lines = collapse_lines(raw_lines, " ")
 
     ttl = default_ttl(text)
 

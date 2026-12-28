@@ -18,6 +18,43 @@ class TestMain:
             "value": "value.com"
         }
 
+    def test_unindented_soa_fields(self):
+        text = """@ IN SOA ns.example. root.example. (
+2024021612
+3600
+900
+604800
+900)
+note IN TXT (
+"first"
+"second")
+"""
+        soa, txt = zonefile_parser.main.parse(text)
+
+        assert soa.rdata == {
+            "mname": "ns.example.",
+            "rname": "root.example.",
+            "serial": "2024021612",
+            "refresh": "3600",
+            "retry": "900",
+            "expire": "604800",
+            "minimum": "900",
+        }
+        assert txt.rdata == {"value": "firstsecond"}
+
+    def test_multiline_soa_as_only_record(self):
+        text = "@ IN SOA ns.example. root.example. (2024021612\n1h 5m 1w 1m)"
+        soa, = zonefile_parser.main.parse(text)
+
+        assert soa.rdata["serial"] == "2024021612"
+        assert soa.rdata["refresh"] == "1h"
+
+    def test_soa_in_txt_value(self):
+        text = 'soa.example. IN TXT ("not an SOA " "record")'
+        txt, = zonefile_parser.main.parse(text)
+
+        assert txt.rdata == {"value": "not an SOA record"}
+
     def test_check_closing_space_for_soa(self):
         result = zonefile_parser.main.parse_file("./test-data/zonefiles/03-issue-50-regression/main.zone")
 

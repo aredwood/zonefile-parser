@@ -191,9 +191,9 @@ def find_soa_lines(lines):
     find_bracket = False
 
     soa_found = False
-    for line_number in range(0,len(lines)-1):
-        line = lines[line_number]
-        if "SOA" in line.upper():
+    for line_number, line in enumerate(lines):
+        # Match a separate field, not part of a hostname or a quoted TXT value.
+        if re.search(r'\sSOA\s', line.partition('"')[0], re.IGNORECASE):
             soa_found = True
             soa_start_line = line_number
             if "(" in line:
