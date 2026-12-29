@@ -132,6 +132,11 @@ def remove_whitespace_between_quotes_between_brackets(input_string:str):
 
     bracket_contents = bracket_match.group(0)
 
+    # Parentheses can group ordinary fields as well as quoted TXT chunks.
+    # Only the latter should be concatenated without spaces.
+    if '"' not in input_string:
+        return input_string.replace("(", " ").replace(")", " ")
+
     bracket_contents_cleaned = "(" + "".join(
         re.findall(whitespace_pattern, bracket_contents)
     ) + ")"

@@ -36,8 +36,10 @@ def parse_record(parts:list) -> Record:
 
 
 
-    # rdata is unique for MX, OA, SRV and CAA, everything else is the same.
-    if record.rtype not in ["MX","SOA","SRV","CAA"]:
+    # Preserve all DNSSEC fields in presentation order as a single value.
+    if record.rtype in {"DS", "NSEC", "DNSKEY", "RRSIG"}:
+        record.set_rdata({"value": " ".join(parts[RecordEnum.RDATA:])})
+    elif record.rtype not in ["MX","SOA","SRV","CAA"]:
 
         # if the rdata is surrounded by round brackets they can be removed
         # as they are just containers for the data within, see RFC1035 5.1

@@ -117,8 +117,8 @@ def parse(text:str):
 
     raw_lines = text.splitlines()
 
-    # function to collapse records that are spread with brackets
-    lines = collapse_lines(raw_lines)
+    # Line breaks separate fields even when continuation lines are not indented.
+    lines = collapse_lines(raw_lines, " ")
 
     ttl = default_ttl(text)
 
@@ -131,6 +131,13 @@ def parse(text:str):
         raw_soa = "\n".join([lines[index] for index in soa_lines])
 
         soa_parts = parted_soa(raw_soa)
+
+        # NSEC and RRSIG can mention SOA in their data. Preserve the leading
+        # whitespace that tells the parser to inherit the previous owner.
+        if raw_soa[:1].isspace() and any(
+            token.upper() in ("NSEC", "RRSIG") for token in soa_parts[:3]
+        ):
+            soa_parts.insert(0, "")
 
         for index in reversed(soa_lines):
             lines.pop(index)
@@ -184,6 +191,7 @@ def parse(text:str):
         elif origin is not None and not name.endswith(origin):
             new_name = name + "." + origin
             record_line = new_name + record_line[len(name):]
+            last_name = new_name
         else:
             last_name = name
 
